@@ -32,8 +32,8 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
   });
 
   const shareSummary = [
-    `Has Sara Duterte been impeached & convicted?`,
-    `Current Senate Status: ${snapshot.verdictTitle}`,
+    `Has Sara Duterte been impeached?`,
+    `Senate Verdict Status: ${snapshot.verdictTitle}`,
     `${snapshot.verdictExplanation}`,
     `Senate Tally: ${snapshot.votes.guilty} Guilty · ${snapshot.votes.notGuilty} Not Guilty (${snapshot.votes.requiredForConviction} required to convict)`,
     `Checked: ${checkedPht}`,
@@ -48,7 +48,6 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
       setCopiedType(type);
       window.setTimeout(() => setCopiedType(null), 2500);
     } catch {
-      // Fallback for restricted clipboard environments
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -63,7 +62,7 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
   }
 
   const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    `Has Sara Duterte been impeached & convicted? Status: ${snapshot.verdictTitle} (${checkedPht}) —`,
+    `Has Sara Duterte been impeached? Senate status: ${snapshot.verdictTitle} (${checkedPht}) —`,
   )}&url=${encodeURIComponent(pageUrl)}`;
 
   const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
@@ -72,47 +71,47 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-lg bg-[#12161E] border border-[#2D3648] p-6 shadow-2xl"
+        className="w-full max-w-lg bg-[#111318] border border-[#2A303E] rounded-sm p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#222631]">
           <h2
             id="share-modal-title"
             className="font-display text-2xl font-bold text-white"
           >
-            Share Current Verdict Status
+            Share Verified Verdict
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close share dialog"
-            className="p-2 rounded-md text-slate-400 hover:text-white hover:bg-[#1B2230] transition-colors cursor-pointer"
+            className="p-2 text-[#A1A8B8] hover:text-white hover:bg-[#1B1F2A] rounded-sm transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-1 text-sm text-slate-400">
-          Share the verified Senate impeachment status with exact Philippine
-          Time.
+        <p className="mt-3 text-sm text-[#A1A8B8]">
+          Copy a timestamped summary in Philippine Time (UTC+8) or share the
+          live page link.
         </p>
 
-        <pre className="mt-4 p-4 rounded-md bg-[#0B0D11] border border-[#232A38] text-xs font-mono text-slate-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
+        <div className="mt-4 p-4 bg-[#0A0B0E] border border-[#222631] text-xs text-[#E2E6EE] whitespace-pre-wrap leading-relaxed">
           {shareSummary}
-        </pre>
+        </div>
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => handleCopy(shareSummary, 'summary')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-sm font-semibold text-slate-950 bg-[#FACC15] hover:bg-[#FDE047] rounded-md transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-sm font-semibold text-[#0A0B0E] bg-[#F5F6F8] hover:bg-white rounded-sm transition-colors cursor-pointer"
           >
             {copiedType === 'summary' ? (
               <>
@@ -130,7 +129,7 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
           <button
             type="button"
             onClick={() => handleCopy(pageUrl, 'link')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-sm font-semibold text-slate-100 bg-[#1B2230] hover:bg-[#252E42] border border-[#2D3648] rounded-md transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-sm font-semibold text-[#F5F6F8] bg-transparent hover:bg-[#1A1E28] border border-[#2E3545] rounded-sm transition-colors cursor-pointer"
           >
             {copiedType === 'link' ? (
               <>
@@ -146,25 +145,25 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
           </button>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-[#232A38] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>Post directly to social channels:</span>
-          <div className="flex items-center gap-4">
+        <div className="mt-5 pt-4 border-t border-[#222631] flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E96A8]">
+          <span>Direct share:</span>
+          <div className="flex items-center gap-5">
             <a
               href={xShareUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#60A5FA] hover:text-[#93C5FD] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#60A5FA] hover:text-[#93C5FD] hover:underline underline-offset-4"
             >
-              <span>Share on X</span>
+              <span>X / Twitter</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
             <a
               href={fbShareUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#60A5FA] hover:text-[#93C5FD] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#60A5FA] hover:text-[#93C5FD] hover:underline underline-offset-4"
             >
-              <span>Share on Facebook</span>
+              <span>Facebook</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>

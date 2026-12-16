@@ -51,7 +51,6 @@ export default function App() {
     }
   }, []);
 
-  // Sync with browser back/forward navigation
   useEffect(() => {
     const onHashChange = () => {
       setActiveView(readViewFromHash());
@@ -96,7 +95,6 @@ export default function App() {
     }
   }, []);
 
-  // Initial fetch + automatic 45-second server verification polling
   useEffect(() => {
     mountedRef.current = true;
     void fetchStatus(false);
@@ -112,7 +110,6 @@ export default function App() {
     };
   }, [fetchStatus]);
 
-  // 1-second Philippine Time clock & countdown ticker
   useEffect(() => {
     const clockTimer = window.setInterval(() => {
       setNow(new Date());
@@ -121,19 +118,19 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0B0D11] text-[#F1F5F9] flex flex-col">
+    <div className="min-h-screen bg-[#0A0B0E] text-[#F5F6F8] flex flex-col">
       <TopBar
         activeView={activeView}
         onSelectView={handleSelectView}
         onOpenShare={() => setShareOpen(true)}
       />
 
-      {/* Non-sticky mobile-only view switcher (keeps sticky header <= 7% viewport height) */}
+      {/* Non-sticky mobile underlined navigation matching desktop editorial chrome */}
       <nav
         aria-label="Mobile section navigation"
-        className="md:hidden border-b border-[#232A38] bg-[#0F131A]"
+        className="md:hidden border-b border-[#222631] bg-[#0A0B0E]"
       >
-        <div className="max-w-[1200px] mx-auto px-4 py-2 grid grid-cols-4 gap-1">
+        <div className="max-w-[1200px] mx-auto px-4 grid grid-cols-4">
           {MOBILE_NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;
             return (
@@ -142,10 +139,10 @@ export default function App() {
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => handleSelectView(item.id)}
-                className={`py-2 px-2 min-h-[40px] text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`py-3 min-h-[44px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'text-slate-300 hover:text-white hover:bg-[#1B2230]'
+                    ? 'border-[#FACC15] text-white'
+                    : 'border-transparent text-[#8E96A8] hover:text-white'
                 }`}
               >
                 {item.label}
@@ -184,15 +181,15 @@ export default function App() {
       </main>
 
       {activeView !== 'verdict' && (
-        <footer className="border-t border-[#232A38] py-8 mt-6">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+        <footer className="border-t border-[#222631] py-7 mt-8">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#8E96A8]">
             <p className="max-w-2xl leading-relaxed">
               Editorial Standard: This public tracker distinguishes House
               impeachment from Senate conviction under Article XI of the 1987
               Philippine Constitution. No final verdict is displayed without
               official confirmation or multi-source corroboration.
             </p>
-            <p className="font-mono whitespace-nowrap shrink-0 text-slate-500">
+            <p className="whitespace-nowrap shrink-0 text-[#7C8496]">
               All times in Asia/Manila (UTC+8)
             </p>
           </div>
