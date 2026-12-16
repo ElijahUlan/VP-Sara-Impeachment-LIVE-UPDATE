@@ -1,0 +1,6 @@
+{
+  "name": "Has Sara Been Impeached?",
+  "description": "Real-time Philippine impeachment verdict tracker for Vice President Sara Duterte with verified updates, Senate vote tally, and official sources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
