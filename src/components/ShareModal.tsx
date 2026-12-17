@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import { formatPhilippineDateTime } from '../lib/time';
 import type { VerdictSnapshot } from '../lib/types';
@@ -11,16 +11,30 @@ interface ShareModalProps {
 
 export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
   const [copiedType, setCopiedType] = useState<'summary' | 'link' | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCopiedType(null);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      return;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -42,11 +56,21 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
     .filter(Boolean)
     .join('\n');
 
+  function scheduleCopiedReset(type: 'summary' | 'link') {
+    setCopiedType(type);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedType(null);
+      copyTimerRef.current = null;
+    }, 2500);
+  }
+
   async function handleCopy(text: string, type: 'summary' | 'link') {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedType(type);
-      window.setTimeout(() => setCopiedType(null), 2500);
+      scheduleCopiedReset(type);
     } catch {
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -56,8 +80,7 @@ export function ShareModal({ isOpen, onClose, snapshot }: ShareModalProps) {
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      setCopiedType(type);
-      window.setTimeout(() => setCopiedType(null), 2500);
+      scheduleCopiedReset(type);
     }
   }
 

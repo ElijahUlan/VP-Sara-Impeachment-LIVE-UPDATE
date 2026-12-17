@@ -256,11 +256,24 @@ export function VerdictHero({
       </div>
 
       {/* Bottom Broadsheet Index Bar — structured live entry points into separate views */}
-      <div className="pt-4 border-t border-[#222631] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#222631]">
+      <div className="pt-4 border-t border-[#222631] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#222631]">
+        <button
+          type="button"
+          onClick={() => onSelectView('divide')}
+          className="py-3 lg:py-2 lg:pr-5 text-left group cursor-pointer"
+        >
+          <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
+            The Senate Divide
+          </span>
+          <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
+            20 senator-judges · Documented statements &amp; positions
+          </span>
+        </button>
+
         <button
           type="button"
           onClick={() => onSelectView('tally')}
-          className="py-3 sm:py-2 sm:pr-6 text-left group cursor-pointer"
+          className="py-3 lg:py-2 lg:px-5 text-left group cursor-pointer"
         >
           <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
             Senate Tally &amp; Rules
@@ -284,7 +297,7 @@ export function VerdictHero({
         <button
           type="button"
           onClick={() => onSelectView('timeline')}
-          className="py-3 sm:py-2 sm:px-6 text-left group cursor-pointer"
+          className="py-3 lg:py-2 lg:px-5 text-left group cursor-pointer"
         >
           <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
             Timeline &amp; Live Wire
@@ -298,14 +311,15 @@ export function VerdictHero({
         <button
           type="button"
           onClick={() => onSelectView('sources')}
-          className="py-3 sm:py-2 sm:pl-6 text-left group cursor-pointer"
+          className="py-3 lg:py-2 lg:pl-5 text-left group cursor-pointer"
         >
           <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
             Monitored Sources
           </span>
           <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
-            {activeSourceCount} of {snapshot.sources.length} official &amp;
-            newsroom feeds active
+            {isPolling && activeSourceCount === 0
+              ? `Checking ${snapshot.sources.length} official & newsroom feeds...`
+              : `${activeSourceCount} of ${snapshot.sources.length} official & newsroom feeds active`}
           </span>
         </button>
       </div>

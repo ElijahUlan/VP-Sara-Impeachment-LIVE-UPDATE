@@ -1,6 +1,6 @@
 import { Share2 } from 'lucide-react';
 
-export type AppView = 'verdict' | 'tally' | 'timeline' | 'sources';
+export type AppView = 'verdict' | 'divide' | 'tally' | 'timeline' | 'sources';
 
 interface TopBarProps {
   activeView: AppView;
@@ -10,6 +10,7 @@ interface TopBarProps {
 
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'verdict', label: 'Verdict' },
+  { id: 'divide', label: 'Senate Divide' },
   { id: 'tally', label: 'Senate Tally' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'sources', label: 'Sources' },

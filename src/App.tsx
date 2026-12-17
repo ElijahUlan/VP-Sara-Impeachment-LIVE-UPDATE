@@ -4,32 +4,51 @@ import { VerdictHero } from './components/VerdictHero';
 import { LiveTallySection } from './components/LiveTallySection';
 import { TimelineAndWire } from './components/TimelineAndWire';
 import { SourcesSection } from './components/SourcesSection';
+import { SenateDividePage } from './components/SenateDividePage';
 import { ShareModal } from './components/ShareModal';
 import {
   POLLING_INTERVAL_SECONDS,
   createBaselineSnapshot,
 } from './lib/verdictData';
+import { SENATORS } from './data/senatorsData';
 import type { VerdictSnapshot } from './lib/types';
 
-function readViewFromHash(): AppView {
-  if (typeof window === 'undefined') return 'verdict';
-  const hash = window.location.hash.replace('#', '').toLowerCase();
-  if (hash === 'tally' || hash === 'timeline' || hash === 'sources') {
-    return hash;
+const VALID_SENATOR_IDS = new Set(SENATORS.map((s) => s.id));
+
+function readRouteFromHash(): { view: AppView; senatorId: string | null } {
+  if (typeof window === 'undefined') {
+    return { view: 'verdict', senatorId: null };
   }
-  return 'verdict';
+  const rawHash = window.location.hash.replace('#', '').toLowerCase();
+  if (rawHash === 'divide') {
+    return { view: 'divide', senatorId: null };
+  }
+  if (rawHash.startsWith('divide/')) {
+    const slug = rawHash.slice('divide/'.length).trim();
+    return {
+      view: 'divide',
+      senatorId: VALID_SENATOR_IDS.has(slug) ? slug : null,
+    };
+  }
+  if (rawHash === 'tally' || rawHash === 'timeline' || rawHash === 'sources') {
+    return { view: rawHash, senatorId: null };
+  }
+  return { view: 'verdict', senatorId: null };
 }
 
 const MOBILE_NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'verdict', label: 'Verdict' },
+  { id: 'divide', label: 'Divide' },
   { id: 'tally', label: 'Tally' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'sources', label: 'Sources' },
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>(() =>
-    readViewFromHash(),
+  const initialRoute = readRouteFromHash();
+  const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
+  const [selectedSenatorId, setSelectedSenatorId] = useState<string | null>(
+    initialRoute.senatorId,
   );
   const [snapshot, setSnapshot] = useState<VerdictSnapshot>(() =>
     createBaselineSnapshot(new Date().toISOString()),
@@ -42,6 +61,7 @@ export default function App() {
 
   const handleSelectView = useCallback((view: AppView) => {
     setActiveView(view);
+    setSelectedSenatorId(null);
     if (typeof window !== 'undefined') {
       const nextHash = view === 'verdict' ? '' : `#${view}`;
       if (window.location.hash !== nextHash) {
@@ -51,9 +71,23 @@ export default function App() {
     }
   }, []);
 
+  const handleSelectSenator = useCallback((senatorId: string | null) => {
+    setActiveView('divide');
+    setSelectedSenatorId(senatorId);
+    if (typeof window !== 'undefined') {
+      const nextHash = senatorId ? `#divide/${senatorId}` : '#divide';
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
   useEffect(() => {
     const onHashChange = () => {
-      setActiveView(readViewFromHash());
+      const nextRoute = readRouteFromHash();
+      setActiveView(nextRoute.view);
+      setSelectedSenatorId(nextRoute.senatorId);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHashChange);
@@ -130,7 +164,7 @@ export default function App() {
         aria-label="Mobile section navigation"
         className="md:hidden border-b border-[#222631] bg-[#0A0B0E]"
       >
-        <div className="max-w-[1200px] mx-auto px-4 grid grid-cols-4">
+        <div className="max-w-[1200px] mx-auto px-2 sm:px-4 grid grid-cols-5">
           {MOBILE_NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;
             return (
@@ -161,6 +195,14 @@ export default function App() {
             networkError={networkError}
             onManualRefresh={() => void fetchStatus(true)}
             onSelectView={handleSelectView}
+          />
+        )}
+
+        {activeView === 'divide' && (
+          <SenateDividePage
+            snapshot={snapshot}
+            selectedSenatorId={selectedSenatorId}
+            onSelectSenator={handleSelectSenator}
           />
         )}
 
