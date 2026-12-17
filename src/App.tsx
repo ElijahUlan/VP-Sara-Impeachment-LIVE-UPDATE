@@ -188,14 +188,19 @@ export default function App() {
 
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8">
         {activeView === 'verdict' && (
-          <VerdictHero
-            snapshot={snapshot}
-            now={now}
-            isPolling={isPolling}
-            networkError={networkError}
-            onManualRefresh={() => void fetchStatus(true)}
-            onSelectView={handleSelectView}
-          />
+          <>
+            <VerdictHero
+              snapshot={snapshot}
+              now={now}
+              isPolling={isPolling}
+              networkError={networkError}
+              onManualRefresh={() => void fetchStatus(true)}
+              onSelectView={handleSelectView}
+            />
+            <div className="border-t border-[#222631]">
+              <LiveTallySection snapshot={snapshot} />
+            </div>
+          </>
         )}
 
         {activeView === 'divide' && (
