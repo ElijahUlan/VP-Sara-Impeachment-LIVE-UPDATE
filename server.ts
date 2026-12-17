@@ -81,7 +81,7 @@ function matchesSourceDomain(
 function cleanNewsTitle(rawTitle: string): string {
   return rawTitle
     .replace(
-      /\s+[-–—]\s+(ABS-CBN(\s+News)?|GMA\s+News(\s+Online)?|GMA\s+Network|Rappler|Inquirer\.net|Philippine\s+Daily\s+Inquirer|Philippine\s+News\s+Agency|PNA|Senate\s+of\s+the\s+Philippines|Supreme\s+Court\s+of\s+the\s+Philippines)\s*$/i,
+      /\s+[-–—]\s+(ABS-CBN(\s+News)?|GMA\s+News(\s+Online)?|GMA\s+Network|Rappler|Philstar\.com|The\s+Philippine\s+Star|Philippine\s+News\s+Agency|PNA|Senate\s+of\s+the\s+Philippines|Supreme\s+Court\s+of\s+the\s+Philippines)\s*$/i,
       '',
     )
     .trim();

@@ -21,6 +21,8 @@ function getCategoryStyle(category: OfficialVoteCategory): string {
       return 'text-[#22C55E] font-semibold';
     case 'ABSTAINED':
       return 'text-[#FACC15] font-semibold';
+    case 'MISTRIAL':
+      return 'text-[#F59E0B] font-semibold';
     case 'ABSENT':
       return 'text-[#94A3B8] font-medium';
     case 'NOT_YET_RECORDED':

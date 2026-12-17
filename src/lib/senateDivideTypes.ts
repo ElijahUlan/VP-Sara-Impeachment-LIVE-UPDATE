@@ -21,6 +21,7 @@ export type OfficialVoteCategory =
   | 'GUILTY'
   | 'NOT_GUILTY'
   | 'ABSTAINED'
+  | 'MISTRIAL'
   | 'ABSENT'
   | 'NOT_YET_RECORDED';
 

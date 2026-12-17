@@ -19,7 +19,7 @@ export type SourceId =
   | 'abs_cbn'
   | 'gma'
   | 'rappler'
-  | 'inquirer';
+  | 'philstar';
 
 export interface SourceDefinition {
   id: SourceId;
@@ -89,7 +89,7 @@ export interface TimelineEntry {
 
 export interface SenatorVote {
   senatorName: string;
-  vote: 'GUILTY' | 'NOT_GUILTY' | 'ABSTAIN';
+  vote: 'GUILTY' | 'NOT_GUILTY' | 'ABSTAIN' | 'MISTRIAL';
   recordedAtPht: string;
   sourceName: string;
   sourceUrl: string;

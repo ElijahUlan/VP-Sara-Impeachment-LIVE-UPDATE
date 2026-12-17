@@ -170,6 +170,8 @@ function mapLiveVoteCategory(
       return { category: 'NOT_GUILTY', label: 'Not guilty' };
     case 'ABSTAIN':
       return { category: 'ABSTAINED', label: 'Abstained' };
+    case 'MISTRIAL':
+      return { category: 'MISTRIAL', label: 'Mistrial' };
   }
 }
 

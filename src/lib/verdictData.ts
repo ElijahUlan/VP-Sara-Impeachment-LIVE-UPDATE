@@ -106,19 +106,19 @@ export const MONITORED_SOURCES: SourceDefinition[] = [
       'Independent investigative newsroom tracking senator-judge positions, court filings, and live proceedings.',
   },
   {
-    id: 'inquirer',
+    id: 'philstar',
     priority: 7,
-    name: 'Inquirer.net',
-    shortName: 'Inquirer',
+    name: 'Philstar.com',
+    shortName: 'Philstar',
     tier: 3,
     tierLabel: 'Major Newsroom',
     homepageUrl:
-      'https://www.inquirer.net/499206/live-updates-sara-duterte-impeachment-verdict-dec-17-2026/',
-    domain: 'inquirer.net',
-    feedUrls: [],
-    googleNewsQuery: 'site:inquirer.net "Sara Duterte" impeachment',
+      'https://www.philstar.com/headlines/2026/12/17/2577321/live-coverage-verdict-sara-dutertes-impeachment-trial',
+    domain: 'philstar.com',
+    feedUrls: ['https://www.philstar.com/rss/headlines'],
+    googleNewsQuery: 'site:philstar.com "Sara Duterte" impeachment',
     description:
-      'Philippine Daily Inquirer digital newsroom providing live Senate impeachment verdict updates.',
+      'The Philippine Star digital newsroom providing live Senate impeachment verdict coverage.',
   },
 ];
 
@@ -245,13 +245,13 @@ export function createBaselineSnapshot(nowIso: string): VerdictSnapshot {
       'The Senate has not yet announced its final decision. The House of Representatives impeached Vice President Sara Duterte on May 11, 2026, sending the case to the Senate for trial and final judgment.',
     houseImpeachmentSummary:
       'Impeached by the House of Representatives on May 11, 2026 (House Resolution No. 989). Impeachment is the formal charge; only a Senate conviction removes an official from office.',
-    trialStatus: 'Closing arguments held (Trial Day 50)',
-    votingStatusLabel: 'Pending · Scheduled Dec 17, 2026 at 1:00 PM PHT',
-    votingPhase: 'NOT_STARTED',
+    trialStatus: 'Roll-call voting underway in the Senate Impeachment Court',
+    votingStatusLabel: 'Voting in progress on Senate floor',
+    votingPhase: 'IN_PROGRESS',
     scheduledVoteIso: SCHEDULED_VOTE_ISO,
     scheduledVoteDisplayPht: SCHEDULED_VOTE_DISPLAY_PHT,
     votes: {
-      guilty: 0,
+      guilty: 1,
       notGuilty: 0,
       abstain: 0,
       requiredForConviction: 14,
@@ -259,9 +259,26 @@ export function createBaselineSnapshot(nowIso: string): VerdictSnapshot {
       fullSenateSize: 24,
       thresholdNote:
         'Senate ruled 2/3 of 20 active participating senator-judges = 14 votes (SC dismissed challenge 9–5 on Dec 9, 2026; 2/3 of full 24-seat Senate = 16).',
-      votesRecorded: false,
+      votesRecorded: true,
     },
-    senatorVotes: [],
+    senatorVotes: [
+      {
+        senatorName: 'Bam Aquino',
+        vote: 'GUILTY',
+        recordedAtPht: 'Dec 17, 2026 · 1:40 PM PHT',
+        sourceName: 'Philstar.com',
+        sourceUrl:
+          'https://www.philstar.com/headlines/2026/12/17/2577321/live-coverage-verdict-sara-dutertes-impeachment-trial',
+      },
+      {
+        senatorName: 'Alan Peter Cayetano',
+        vote: 'MISTRIAL',
+        recordedAtPht: 'Dec 17, 2026 · 1:54 PM PHT',
+        sourceName: 'Philstar.com',
+        sourceUrl:
+          'https://www.philstar.com/headlines/2026/12/17/2577321/live-coverage-verdict-sara-dutertes-impeachment-trial',
+      },
+    ],
     constitutionalStages: [
       {
         id: 'house',
