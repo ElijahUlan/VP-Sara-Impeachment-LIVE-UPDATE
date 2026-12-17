@@ -495,8 +495,9 @@ export function evaluateVerdictSnapshot(params: {
       ? {
           ...base.votes,
           guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
-          notGuilty: activeSenatorVotes.filter((v) => v.vote === 'NOT_GUILTY')
-            .length,
+          notGuilty: activeSenatorVotes.filter(
+            (v) => v.vote === 'NOT_GUILTY' || v.vote === 'MISTRIAL',
+          ).length,
           abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
             .length,
           mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')

@@ -14,7 +14,7 @@ interface VerdictHeroProps {
   isPolling: boolean;
   networkError: string | null;
   onManualRefresh: () => void;
-  onSelectView: (view: AppView) => void;
+  onSelectView?: (view: AppView) => void;
 }
 
 function getVerdictVisualConfig(state: VerdictState) {
@@ -61,7 +61,6 @@ export function VerdictHero({
   isPolling,
   networkError,
   onManualRefresh,
-  onSelectView,
 }: VerdictHeroProps) {
   const clock = getPhilippineClockParts(now);
   const visual = getVerdictVisualConfig(snapshot.verdictState);
@@ -253,75 +252,6 @@ export function VerdictHero({
             </div>
           </div>
         )}
-      </div>
-
-      {/* Bottom Broadsheet Index Bar — structured live entry points into separate views */}
-      <div className="pt-4 border-t border-[#222631] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#222631]">
-        <button
-          type="button"
-          onClick={() => onSelectView('divide')}
-          className="py-3 lg:py-2 lg:pr-5 text-left group cursor-pointer"
-        >
-          <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
-            The Senate Divide
-          </span>
-          <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
-            20 senator-judges · Documented statements &amp; positions
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectView('tally')}
-          className="py-3 lg:py-2 lg:px-5 text-left group cursor-pointer"
-        >
-          <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
-            Senate Tally &amp; Rules
-          </span>
-          <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
-            <strong className="font-mono text-[#EF4444]">
-              {snapshot.votes.guilty}
-            </strong>{' '}
-            Guilty ·{' '}
-            <strong className="font-mono text-[#22C55E]">
-              {snapshot.votes.notGuilty}
-            </strong>{' '}
-            Not Guilty ·{' '}
-            <strong className="font-mono text-[#FACC15]">
-              {snapshot.votes.requiredForConviction}
-            </strong>{' '}
-            to convict
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectView('timeline')}
-          className="py-3 lg:py-2 lg:px-5 text-left group cursor-pointer"
-        >
-          <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
-            Timeline &amp; Live Wire
-          </span>
-          <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
-            {snapshot.timeline.length} confirmed milestones ·{' '}
-            {snapshot.liveReports.length} developing reports
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectView('sources')}
-          className="py-3 lg:py-2 lg:pl-5 text-left group cursor-pointer"
-        >
-          <span className="block text-xs font-semibold text-[#F5F6F8] group-hover:text-[#FACC15] transition-colors">
-            Monitored Sources
-          </span>
-          <span className="mt-1 block text-xs text-[#8E96A8] tabular-nums">
-            {isPolling && activeSourceCount === 0
-              ? `Checking ${snapshot.sources.length} official & newsroom feeds...`
-              : `${activeSourceCount} of ${snapshot.sources.length} official & newsroom feeds active`}
-          </span>
-        </button>
       </div>
     </section>
   );

@@ -55,8 +55,8 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 space-y-8">
           {/* Monumental Unboxed Tally Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#222631] border-b border-[#222631] pb-7">
-            <div className="pr-4 sm:pr-5">
+          <div className="grid grid-cols-3 divide-x divide-[#222631] border-b border-[#222631] pb-7">
+            <div className="pr-4 sm:pr-6">
               <p className="text-xs font-medium text-[#A1A8B8]">Guilty</p>
               <p
                 className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#EF4444] leading-none"
@@ -71,7 +71,7 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
               </p>
             </div>
 
-            <div className="px-4 sm:px-5">
+            <div className="px-4 sm:px-6">
               <p className="text-xs font-medium text-[#A1A8B8]">Not Guilty</p>
               <p
                 className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#22C55E] leading-none"
@@ -80,26 +80,15 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
                 {votes.notGuilty}
               </p>
               <p className="mt-2.5 text-xs text-[#8E96A8]">
-                {votes.abstain > 0
-                  ? `${votes.abstain} abstention${votes.abstain === 1 ? '' : 's'}`
-                  : '0 abstentions'}
+                {votes.mistrial > 0
+                  ? `Includes ${votes.mistrial} mistrial (counted vs. conviction)`
+                  : votes.abstain > 0
+                    ? `${votes.abstain} abstention${votes.abstain === 1 ? '' : 's'}`
+                    : '0 abstentions'}
               </p>
             </div>
 
-            <div className="pr-4 sm:px-5">
-              <p className="text-xs font-medium text-[#A1A8B8]">Mistrial</p>
-              <p
-                className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#F59E0B] leading-none"
-                data-testid="mistrial-count"
-              >
-                {votes.mistrial ?? 0}
-              </p>
-              <p className="mt-2.5 text-xs text-[#8E96A8]">
-                Counted as abstention
-              </p>
-            </div>
-
-            <div className="pl-4 sm:pl-5">
+            <div className="pl-4 sm:pl-6">
               <p className="text-xs font-medium text-[#A1A8B8]">
                 Required to Convict
               </p>
@@ -271,7 +260,7 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#222631]">
-                {snapshot.senatorVotes.map((vote) => (
+                {[...snapshot.senatorVotes].reverse().map((vote) => (
                   <tr key={vote.senatorName}>
                     <td className="py-3 pr-4 font-medium text-[#F5F6F8]">
                       {vote.senatorName}

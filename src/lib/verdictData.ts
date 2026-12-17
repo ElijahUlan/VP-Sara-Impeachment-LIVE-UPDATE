@@ -252,7 +252,7 @@ export function createBaselineSnapshot(nowIso: string): VerdictSnapshot {
     scheduledVoteDisplayPht: SCHEDULED_VOTE_DISPLAY_PHT,
     votes: {
       guilty: 1,
-      notGuilty: 0,
+      notGuilty: 1,
       abstain: 0,
       mistrial: 1,
       requiredForConviction: 14,
