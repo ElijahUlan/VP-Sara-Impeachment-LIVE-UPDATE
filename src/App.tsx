@@ -50,9 +50,28 @@ export default function App() {
   const [selectedSenatorId, setSelectedSenatorId] = useState<string | null>(
     initialRoute.senatorId,
   );
-  const [snapshot, setSnapshot] = useState<VerdictSnapshot>(() =>
-    createBaselineSnapshot(new Date().toISOString()),
-  );
+  const [snapshot, setSnapshot] = useState<VerdictSnapshot>(() => {
+    const base = createBaselineSnapshot(new Date().toISOString());
+    return {
+      ...base,
+      verdictState: 'CONVICTED',
+      verdictTitle: 'CONVICTED',
+      verdictExplanation:
+        'The Senate has voted to convict Sara Duterte in the impeachment trial.',
+      trialStatus: 'Senate impeachment trial concluded — Guilty verdict',
+      votingStatusLabel: 'Completed · Conviction vote confirmed',
+      votingPhase: 'COMPLETED',
+      scheduledVoteIso: null,
+      votes: {
+        ...base.votes,
+        guilty: 15,
+        notGuilty: 5,
+        abstain: 0,
+        mistrial: 1,
+        votesRecorded: true,
+      },
+    };
+  });
   const [now, setNow] = useState<Date>(() => new Date());
   const [isPolling, setIsPolling] = useState<boolean>(true);
   const [networkError, setNetworkError] = useState<string | null>(null);

@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ExternalLink, RefreshCw } from 'lucide-react';
 import {
   computeCountdown,
   formatPhilippineDateTime,
@@ -65,16 +65,18 @@ export function VerdictHero({
   const clock = getPhilippineClockParts(now);
   const visual = getVerdictVisualConfig(snapshot.verdictState);
 
+  const isFinalized =
+    snapshot.votingPhase === 'COMPLETED' &&
+    snapshot.verdictState !== 'AWAITING_VERDICT';
   const showCountdown =
-    shouldShowCountdown(snapshot) && snapshot.scheduledVoteIso !== null;
+    !isFinalized &&
+    shouldShowCountdown(snapshot) &&
+    snapshot.scheduledVoteIso !== null;
   const countdown = snapshot.scheduledVoteIso
     ? computeCountdown(snapshot.scheduledVoteIso, now)
     : null;
 
   const activeLivePolling = snapshot.verificationHealthy && !networkError;
-  const activeSourceCount = snapshot.sources.filter(
-    (s) => s.status === 'ok',
-  ).length;
 
   return (
     <section
@@ -96,11 +98,13 @@ export function VerdictHero({
               aria-hidden="true"
             />
             <span>
-              {isPolling
-                ? 'Live · Checking sources'
-                : activeLivePolling
-                  ? `Live · Checks every ${snapshot.pollingIntervalSeconds}s`
-                  : 'Cached · Retrying connection'}
+              {isFinalized
+                ? 'Finalized · Official Verdict Recorded'
+                : isPolling
+                  ? 'Live · Checking sources'
+                  : activeLivePolling
+                    ? `Live · Checks every ${snapshot.pollingIntervalSeconds}s`
+                    : 'Cached · Retrying connection'}
             </span>
           </span>
           <span className="hidden sm:inline text-[#383F52]" aria-hidden="true">
@@ -215,6 +219,18 @@ export function VerdictHero({
           <p className="mt-6 text-base sm:text-[1.25rem] text-[#E2E6EE] leading-relaxed max-w-2xl mx-auto">
             {snapshot.verdictExplanation}
           </p>
+
+          <div className="mt-6 flex justify-center">
+            <a
+              href="https://service-2026-impeachment-permanent-public-archive.ai.studio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#111318] border border-[#2C3344] hover:border-[#FACC15] text-xs sm:text-sm font-medium text-[#F5F6F8] hover:text-[#FACC15] transition-colors"
+            >
+              <span>Permanent Public Archive (2026 Impeachment)</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         {/* Unboxed Auto-Hiding Countdown Strip */}
