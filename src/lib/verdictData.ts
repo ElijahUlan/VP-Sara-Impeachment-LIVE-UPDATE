@@ -105,6 +105,21 @@ export const MONITORED_SOURCES: SourceDefinition[] = [
     description:
       'Independent investigative newsroom tracking senator-judge positions, court filings, and live proceedings.',
   },
+  {
+    id: 'inquirer',
+    priority: 7,
+    name: 'Inquirer.net',
+    shortName: 'Inquirer',
+    tier: 3,
+    tierLabel: 'Major Newsroom',
+    homepageUrl:
+      'https://www.inquirer.net/499206/live-updates-sara-duterte-impeachment-verdict-dec-17-2026/',
+    domain: 'inquirer.net',
+    feedUrls: [],
+    googleNewsQuery: 'site:inquirer.net "Sara Duterte" impeachment',
+    description:
+      'Philippine Daily Inquirer digital newsroom providing live Senate impeachment verdict updates.',
+  },
 ];
 
 /**

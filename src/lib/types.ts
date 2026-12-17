@@ -18,7 +18,8 @@ export type SourceId =
   | 'pna'
   | 'abs_cbn'
   | 'gma'
-  | 'rappler';
+  | 'rappler'
+  | 'inquirer';
 
 export interface SourceDefinition {
   id: SourceId;
