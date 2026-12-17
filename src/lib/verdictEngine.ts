@@ -436,6 +436,44 @@ export function evaluateVerdictSnapshot(params: {
     timeline.unshift(verdictEntry);
   }
 
+  const activeSenatorVotes = senatorVotes ?? base.senatorVotes;
+  const computedVotes =
+    activeSenatorVotes.length > 0
+      ? {
+          ...base.votes,
+          guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
+          notGuilty: activeSenatorVotes.filter(
+            (v) => v.vote === 'NOT_GUILTY' || v.vote === 'MISTRIAL',
+          ).length,
+          abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
+            .length,
+          mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')
+            .length,
+          votesRecorded: true,
+        }
+      : base.votes;
+
+  if (
+    !conflictAlert.active &&
+    computedVotes.votesRecorded &&
+    computedVotes.guilty >= computedVotes.requiredForConviction &&
+    nextVerdictState !== 'CONVICTED'
+  ) {
+    nextVerdictState = 'CONVICTED';
+    nextVotingPhase = 'COMPLETED';
+    nextVotingStatusLabel = 'Completed · Conviction vote confirmed';
+    nextTrialStatus = 'Senate impeachment trial concluded — Guilty verdict';
+    lastVerifiedUpdateIso = nowIso;
+  } else if (
+    computedVotes.votesRecorded &&
+    nextVerdictState === 'AWAITING_VERDICT' &&
+    nextVotingPhase === 'NOT_STARTED'
+  ) {
+    nextVotingPhase = 'IN_PROGRESS';
+    nextVotingStatusLabel = 'Voting in progress on Senate floor';
+    nextTrialStatus = 'Roll-call voting underway in the Senate Impeachment Court';
+  }
+
   const copy = getVerdictCopy(nextVerdictState);
 
   const constitutionalStages = base.constitutionalStages.map((stage) => {
@@ -488,33 +526,6 @@ export function evaluateVerdictSnapshot(params: {
     }
     return stage;
   });
-
-  const activeSenatorVotes = senatorVotes ?? base.senatorVotes;
-  const computedVotes =
-    activeSenatorVotes.length > 0
-      ? {
-          ...base.votes,
-          guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
-          notGuilty: activeSenatorVotes.filter(
-            (v) => v.vote === 'NOT_GUILTY' || v.vote === 'MISTRIAL',
-          ).length,
-          abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
-            .length,
-          mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')
-            .length,
-          votesRecorded: true,
-        }
-      : base.votes;
-
-  if (
-    computedVotes.votesRecorded &&
-    nextVerdictState === 'AWAITING_VERDICT' &&
-    nextVotingPhase === 'NOT_STARTED'
-  ) {
-    nextVotingPhase = 'IN_PROGRESS';
-    nextVotingStatusLabel = 'Voting in progress on Senate floor';
-    nextTrialStatus = 'Roll-call voting underway in the Senate Impeachment Court';
-  }
 
   const degradedSources = sourceChecks.filter((s) => s.status !== 'ok').length;
   const verificationNotice =
