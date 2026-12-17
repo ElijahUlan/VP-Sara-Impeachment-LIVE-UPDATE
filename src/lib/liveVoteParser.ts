@@ -103,6 +103,7 @@ function detectPostVoteType(text: string): SenatorVote['vote'] | null {
 function matchesSenatorInText(
   normalizedText: string,
   senator: (typeof SENATORS)[number],
+  allowUniqueFirstName = false,
 ): boolean {
   const full = normalizeText(senator.fullName);
   const short = normalizeText(senator.shortName);
@@ -116,12 +117,40 @@ function matchesSenatorInText(
   const sharedSurnames = new Set(['cayetano', 'tulfo', 'villar']);
   if (sharedSurnames.has(surname)) {
     const firstToken = full.split(' ')[0];
-    return (
-      normalizedText.includes(surname) && normalizedText.includes(firstToken)
-    );
+    if (
+      normalizedText.includes(surname) &&
+      normalizedText.includes(firstToken)
+    ) {
+      return true;
+    }
+    if (allowUniqueFirstName && firstToken.length >= 3) {
+      return new RegExp(`\\b${firstToken}\\b`).test(normalizedText);
+    }
+    return false;
   }
 
-  return new RegExp(`\\b${surname}\\b`).test(normalizedText);
+  if (new RegExp(`\\b${surname}\\b`).test(normalizedText)) {
+    return true;
+  }
+
+  if (allowUniqueFirstName) {
+    const firstToken = full.split(' ')[0];
+    const shortFirst = short.split(' ')[0];
+    if (
+      firstToken.length >= 3 &&
+      new RegExp(`\\b${firstToken}\\b`).test(normalizedText)
+    ) {
+      return true;
+    }
+    if (
+      shortFirst.length >= 3 &&
+      new RegExp(`\\b${shortFirst}\\b`).test(normalizedText)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -138,7 +167,7 @@ export function mergeSenatorVotesFromPosts(
     bySenator.set(normalizeText(vote.senatorName), vote);
   }
 
-  const recordedAtPht = `${formatPhilippineDateTime(nowIso)} PHT`;
+  const recordedAtPht = formatPhilippineDateTime(nowIso);
 
   // Process oldest to newest so newer posts win if a senator's entry is updated
   for (const post of [...posts].reverse()) {
@@ -146,9 +175,11 @@ export function mergeSenatorVotesFromPosts(
     const detectedVote = detectPostVoteType(combined);
     if (!detectedVote) continue;
 
-    const normalizedHeadline = normalizeText(post.title || post.summary.slice(0, 140));
+    const normalizedHeadline = normalizeText(
+      post.title || post.summary.slice(0, 140),
+    );
     const matchedSenators = SENATORS.filter((s) =>
-      matchesSenatorInText(normalizedHeadline, s),
+      matchesSenatorInText(normalizedHeadline, s, true),
     );
 
     // Fall back to full combined text only if headline didn't name a senator
