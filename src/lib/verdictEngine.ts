@@ -75,7 +75,7 @@ const SPECULATIVE_EXCLUSION_PATTERNS: RegExp[] = [
 
 const CONVICTED_DEFINITIVE_PATTERNS: RegExp[] = [
   /\bsenate\s+(officially\s+)?(votes?\s+to\s+convict|convicts|finds\s+.*guilty)\b/i,
-  /\bsara\s+duterte\s+(is\s+|has\s+been\s+)?(convicted|found\s+guilty|removed\s+from\s+office|ousted)\s+(by\s+(the\s+)?senate|in\s+impeachment)/i,
+  /\bsara\s+duterte\s+(is\s+|has\s+been\s+)?(convicted|found\s+guilty|removed\s+from\s+office|ousted)\b/i,
   /\bsenate\s+impeachment\s+court\s+(convicts|finds\s+guilty|renders\s+guilty\s+verdict)/i,
   /\bverdict\s*:\s*(vp\s+)?sara\s+duterte\s+(convicted|guilty)\b/i,
 ];
