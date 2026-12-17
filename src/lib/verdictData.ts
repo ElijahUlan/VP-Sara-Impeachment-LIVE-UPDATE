@@ -254,6 +254,7 @@ export function createBaselineSnapshot(nowIso: string): VerdictSnapshot {
       guilty: 1,
       notGuilty: 0,
       abstain: 0,
+      mistrial: 1,
       requiredForConviction: 14,
       participatingSenators: 20,
       fullSenateSize: 24,

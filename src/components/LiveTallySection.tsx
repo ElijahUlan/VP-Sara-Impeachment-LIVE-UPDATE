@@ -55,8 +55,8 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 space-y-8">
           {/* Monumental Unboxed Tally Strip */}
-          <div className="grid grid-cols-3 divide-x divide-[#222631] border-b border-[#222631] pb-7">
-            <div className="pr-4 sm:pr-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#222631] border-b border-[#222631] pb-7">
+            <div className="pr-4 sm:pr-5">
               <p className="text-xs font-medium text-[#A1A8B8]">Guilty</p>
               <p
                 className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#EF4444] leading-none"
@@ -71,7 +71,7 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
               </p>
             </div>
 
-            <div className="px-4 sm:px-6">
+            <div className="px-4 sm:px-5">
               <p className="text-xs font-medium text-[#A1A8B8]">Not Guilty</p>
               <p
                 className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#22C55E] leading-none"
@@ -86,7 +86,20 @@ export function LiveTallySection({ snapshot }: LiveTallySectionProps) {
               </p>
             </div>
 
-            <div className="pl-4 sm:pl-6">
+            <div className="pr-4 sm:px-5">
+              <p className="text-xs font-medium text-[#A1A8B8]">Mistrial</p>
+              <p
+                className="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-[#F59E0B] leading-none"
+                data-testid="mistrial-count"
+              >
+                {votes.mistrial ?? 0}
+              </p>
+              <p className="mt-2.5 text-xs text-[#8E96A8]">
+                Counted as abstention
+              </p>
+            </div>
+
+            <div className="pl-4 sm:pl-5">
               <p className="text-xs font-medium text-[#A1A8B8]">
                 Required to Convict
               </p>

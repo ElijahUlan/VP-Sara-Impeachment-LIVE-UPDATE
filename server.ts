@@ -10,10 +10,15 @@ import {
   type RawSourceReport,
 } from './src/lib/verdictEngine';
 import type {
+  SenatorVote,
   SourceCheckStatus,
   SourceDefinition,
   VerdictSnapshot,
 } from './src/lib/types';
+import {
+  mergeSenatorVotesFromPosts,
+  parsePhilstarLiveCenterHtml,
+} from './src/lib/liveVoteParser';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,9 +31,13 @@ const FETCH_TIMEOUT_MS = 6_500;
 const USER_AGENT =
   'HasSaraBeenImpeachedTracker/1.0 (+https://web.senate.gov.ph; Philippine Public Interest Monitor)';
 
+const PHILSTAR_LIVE_CENTER_URL =
+  'https://livecenter.norkon.net/frame/philstarkey/99988/default';
+
 let cachedSnapshot: VerdictSnapshot = createBaselineSnapshot(
   new Date().toISOString(),
 );
+let confirmedSenatorVotes: SenatorVote[] = [...cachedSnapshot.senatorVotes];
 let lastConfirmedSnapshot: VerdictSnapshot | null = cachedSnapshot;
 let lastFetchCompletedAt = 0;
 let inflightRefresh: Promise<VerdictSnapshot> | null = null;
@@ -128,6 +137,36 @@ async function fetchSourceReports(
     }
   }
 
+  // 1b. Fetch Philstar Norkon Live Center HTML for live-blog updates & roll-call votes
+  if (source.id === 'philstar') {
+    const liveHtml = await fetchXmlText(PHILSTAR_LIVE_CENTER_URL);
+    if (liveHtml) {
+      const posts = parsePhilstarLiveCenterHtml(liveHtml);
+      if (posts.length > 0) {
+        reachable = true;
+        via = 'direct';
+        confirmedSenatorVotes = mergeSenatorVotesFromPosts(
+          posts,
+          confirmedSenatorVotes,
+          nowIso,
+        );
+        for (let i = 0; i < Math.min(posts.length, 10); i++) {
+          const post = posts[i];
+          collected.push({
+            id: `philstar-live-${post.id}`,
+            title: post.title,
+            summary: post.summary,
+            link: source.homepageUrl,
+            publishedAt: nowIso,
+            sourceId: source.id,
+            sourceName: source.name,
+            sourceTier: source.tier,
+          });
+        }
+      }
+    }
+  }
+
   // 2. Fallback / supplement via site-scoped Google News RSS for targeted impeachment queries.
   // Strictly verifies the RSS <source url> domain matches the monitored institution/newsroom
   // so third-party outlets are never misattributed to the Senate or Supreme Court.
@@ -198,6 +237,7 @@ async function performLiveRefresh(): Promise<VerdictSnapshot> {
     sourceChecks,
     previousConfirmed: lastConfirmedSnapshot,
     nowIso,
+    senatorVotes: confirmedSenatorVotes,
   });
 
   cachedSnapshot = evaluated;

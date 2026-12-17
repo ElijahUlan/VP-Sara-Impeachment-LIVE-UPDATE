@@ -40,6 +40,7 @@ export function OfficialVerdictLedger({
   const counts = {
     guilty: rows.filter((r) => r.voteCategory === 'GUILTY').length,
     notGuilty: rows.filter((r) => r.voteCategory === 'NOT_GUILTY').length,
+    mistrial: rows.filter((r) => r.voteCategory === 'MISTRIAL').length,
     abstained: rows.filter((r) => r.voteCategory === 'ABSTAINED').length,
     absent: rows.filter((r) => r.voteCategory === 'ABSENT').length,
     pending: rows.filter((r) => r.voteCategory === 'NOT_YET_RECORDED').length,
@@ -94,7 +95,7 @@ export function OfficialVerdictLedger({
       </div>
 
       {/* Numeric summary bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 border border-[#222631] divide-y sm:divide-y-0 sm:divide-x divide-[#222631] bg-[#0D0F14]">
+      <div className="grid grid-cols-2 sm:grid-cols-6 border border-[#222631] divide-y sm:divide-y-0 sm:divide-x divide-[#222631] bg-[#0D0F14]">
         <div className="p-3.5">
           <span className="block text-xs text-[#8E96A8]">Guilty</span>
           <span className="mt-1 block font-mono text-2xl font-bold tabular-nums text-[#EF4444]">
@@ -105,6 +106,12 @@ export function OfficialVerdictLedger({
           <span className="block text-xs text-[#8E96A8]">Not guilty</span>
           <span className="mt-1 block font-mono text-2xl font-bold tabular-nums text-[#22C55E]">
             {counts.notGuilty}
+          </span>
+        </div>
+        <div className="p-3.5">
+          <span className="block text-xs text-[#8E96A8]">Mistrial</span>
+          <span className="mt-1 block font-mono text-2xl font-bold tabular-nums text-[#F59E0B]">
+            {counts.mistrial}
           </span>
         </div>
         <div className="p-3.5">
@@ -119,7 +126,7 @@ export function OfficialVerdictLedger({
             {counts.absent}
           </span>
         </div>
-        <div className="p-3.5 col-span-2 sm:col-span-1">
+        <div className="p-3.5">
           <span className="block text-xs text-[#8E96A8]">Not yet recorded</span>
           <span className="mt-1 block font-mono text-2xl font-bold tabular-nums text-[#F5F6F8]">
             {counts.pending}

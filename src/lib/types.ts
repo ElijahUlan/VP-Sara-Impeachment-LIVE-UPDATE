@@ -130,6 +130,7 @@ export interface VerdictSnapshot {
     guilty: number;
     notGuilty: number;
     abstain: number;
+    mistrial: number;
     requiredForConviction: number;
     participatingSenators: number;
     fullSenateSize: number;

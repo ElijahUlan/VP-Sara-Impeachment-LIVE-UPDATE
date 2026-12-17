@@ -5,6 +5,7 @@ import {
 import type {
   ConflictAlert,
   LiveFeedItem,
+  SenatorVote,
   SourceCheckStatus,
   SourceId,
   SourceTier,
@@ -215,6 +216,7 @@ export function evaluateVerdictSnapshot(params: {
   previousConfirmed?: VerdictSnapshot | null;
   nowIso: string;
   verdictWindowStartIso?: string;
+  senatorVotes?: SenatorVote[];
 }): VerdictSnapshot {
   const {
     rawReports,
@@ -222,6 +224,7 @@ export function evaluateVerdictSnapshot(params: {
     previousConfirmed,
     nowIso,
     verdictWindowStartIso = '2026-12-16T00:00:00+08:00',
+    senatorVotes,
   } = params;
 
   const base = previousConfirmed
@@ -486,6 +489,32 @@ export function evaluateVerdictSnapshot(params: {
     return stage;
   });
 
+  const activeSenatorVotes = senatorVotes ?? base.senatorVotes;
+  const computedVotes =
+    activeSenatorVotes.length > 0
+      ? {
+          ...base.votes,
+          guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
+          notGuilty: activeSenatorVotes.filter((v) => v.vote === 'NOT_GUILTY')
+            .length,
+          abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
+            .length,
+          mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')
+            .length,
+          votesRecorded: true,
+        }
+      : base.votes;
+
+  if (
+    computedVotes.votesRecorded &&
+    nextVerdictState === 'AWAITING_VERDICT' &&
+    nextVotingPhase === 'NOT_STARTED'
+  ) {
+    nextVotingPhase = 'IN_PROGRESS';
+    nextVotingStatusLabel = 'Voting in progress on Senate floor';
+    nextTrialStatus = 'Roll-call voting underway in the Senate Impeachment Court';
+  }
+
   const degradedSources = sourceChecks.filter((s) => s.status !== 'ok').length;
   const verificationNotice =
     degradedSources > 0
@@ -500,6 +529,8 @@ export function evaluateVerdictSnapshot(params: {
     trialStatus: nextTrialStatus,
     votingStatusLabel: nextVotingStatusLabel,
     votingPhase: nextVotingPhase,
+    votes: computedVotes,
+    senatorVotes: activeSenatorVotes,
     constitutionalStages,
     timeline,
     liveReports,
