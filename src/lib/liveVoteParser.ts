@@ -8,6 +8,59 @@ export interface LiveCenterPost {
   summary: string;
 }
 
+export interface ParsedFinalTally {
+  guilty: number;
+  notGuilty: number;
+  mistrial: number;
+}
+
+function parseWordOrInt(token: string): number {
+  const words: Record<string, number> = {
+    zero: 0,
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+  };
+  const lower = token.toLowerCase();
+  if (lower in words) return words[lower];
+  const n = Number.parseInt(lower, 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Extracts a reported overall roll-call tally (e.g. "15 senators voting to convict,
+ * four voting to acquit and one abstaining") from Philstar live-blog posts.
+ */
+export function extractFinalTallyFromPosts(
+  posts: LiveCenterPost[],
+): ParsedFinalTally | null {
+  for (const post of posts) {
+    const text = `${post.title} ${post.summary}`;
+    const fullMatch =
+      /(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+senators?\s+voting\s+to\s+convict,\s*(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+voting\s+to\s+acquit(?:\s+and\s+(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+abstaining)?/i.exec(
+        text,
+      );
+    if (fullMatch) {
+      const guilty = parseWordOrInt(fullMatch[1]);
+      const acquit = parseWordOrInt(fullMatch[2]);
+      const abstain = fullMatch[3] ? parseWordOrInt(fullMatch[3]) : 0;
+      return {
+        guilty,
+        notGuilty: acquit + abstain,
+        mistrial: abstain,
+      };
+    }
+  }
+  return null;
+}
+
 const PHILSTAR_LIVE_URL =
   'https://www.philstar.com/headlines/2026/12/17/2577321/live-coverage-verdict-sara-dutertes-impeachment-trial';
 

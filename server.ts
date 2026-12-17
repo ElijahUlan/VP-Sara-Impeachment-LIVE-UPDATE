@@ -16,8 +16,10 @@ import type {
   VerdictSnapshot,
 } from './src/lib/types';
 import {
+  extractFinalTallyFromPosts,
   mergeSenatorVotesFromPosts,
   parsePhilstarLiveCenterHtml,
+  type ParsedFinalTally,
 } from './src/lib/liveVoteParser';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -38,6 +40,7 @@ let cachedSnapshot: VerdictSnapshot = createBaselineSnapshot(
   new Date().toISOString(),
 );
 let confirmedSenatorVotes: SenatorVote[] = [...cachedSnapshot.senatorVotes];
+let latestReportedTally: ParsedFinalTally | null = null;
 let lastConfirmedSnapshot: VerdictSnapshot | null = cachedSnapshot;
 let lastFetchCompletedAt = 0;
 let inflightRefresh: Promise<VerdictSnapshot> | null = null;
@@ -150,6 +153,10 @@ async function fetchSourceReports(
           confirmedSenatorVotes,
           nowIso,
         );
+        const parsedTally = extractFinalTallyFromPosts(posts);
+        if (parsedTally) {
+          latestReportedTally = parsedTally;
+        }
         for (let i = 0; i < Math.min(posts.length, 10); i++) {
           const post = posts[i];
           collected.push({
@@ -238,6 +245,7 @@ async function performLiveRefresh(): Promise<VerdictSnapshot> {
     previousConfirmed: lastConfirmedSnapshot,
     nowIso,
     senatorVotes: confirmedSenatorVotes,
+    reportedTally: latestReportedTally,
   });
 
   cachedSnapshot = evaluated;

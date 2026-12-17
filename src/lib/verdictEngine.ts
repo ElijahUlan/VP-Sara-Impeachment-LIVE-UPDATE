@@ -217,6 +217,7 @@ export function evaluateVerdictSnapshot(params: {
   nowIso: string;
   verdictWindowStartIso?: string;
   senatorVotes?: SenatorVote[];
+  reportedTally?: { guilty: number; notGuilty: number; mistrial: number } | null;
 }): VerdictSnapshot {
   const {
     rawReports,
@@ -225,6 +226,7 @@ export function evaluateVerdictSnapshot(params: {
     nowIso,
     verdictWindowStartIso = '2026-12-16T00:00:00+08:00',
     senatorVotes,
+    reportedTally,
   } = params;
 
   const base = previousConfirmed
@@ -438,20 +440,30 @@ export function evaluateVerdictSnapshot(params: {
 
   const activeSenatorVotes = senatorVotes ?? base.senatorVotes;
   const computedVotes =
-    activeSenatorVotes.length > 0
+    reportedTally &&
+    reportedTally.guilty + reportedTally.notGuilty >= activeSenatorVotes.length
       ? {
           ...base.votes,
-          guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
-          notGuilty: activeSenatorVotes.filter(
-            (v) => v.vote === 'NOT_GUILTY' || v.vote === 'MISTRIAL',
-          ).length,
-          abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
-            .length,
-          mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')
-            .length,
+          guilty: reportedTally.guilty,
+          notGuilty: reportedTally.notGuilty,
+          abstain: 0,
+          mistrial: reportedTally.mistrial,
           votesRecorded: true,
         }
-      : base.votes;
+      : activeSenatorVotes.length > 0
+        ? {
+            ...base.votes,
+            guilty: activeSenatorVotes.filter((v) => v.vote === 'GUILTY').length,
+            notGuilty: activeSenatorVotes.filter(
+              (v) => v.vote === 'NOT_GUILTY' || v.vote === 'MISTRIAL',
+            ).length,
+            abstain: activeSenatorVotes.filter((v) => v.vote === 'ABSTAIN')
+              .length,
+            mistrial: activeSenatorVotes.filter((v) => v.vote === 'MISTRIAL')
+              .length,
+            votesRecorded: true,
+          }
+        : base.votes;
 
   if (
     !conflictAlert.active &&
